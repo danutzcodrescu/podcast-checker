@@ -11,13 +11,14 @@ import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import netlify from '@netlify/vite-plugin-tanstack-start'
 
-const config = defineConfig(({ mode }) => {
+const config = defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const uploadSourceMaps = Boolean(env.SENTRY_AUTH_TOKEN && env.SENTRY_ORG && env.SENTRY_PROJECT)
 
   return {
     resolve: { tsconfigPaths: true },
-    ssr: { noExternal: true },
+    // Vite's dev module runner cannot evaluate inlined CommonJS packages such as dotenv.
+    ssr: command === 'build' ? { noExternal: true } : {},
     plugins: [
       devtools(),
       paraglideVitePlugin({
@@ -36,9 +37,9 @@ const config = defineConfig(({ mode }) => {
         project: env.SENTRY_PROJECT,
         authToken: env.SENTRY_AUTH_TOKEN,
         telemetry: false,
-        autoInstrumentMiddleware: false,
+        autoInstrument: { middleware: false },
         release: { create: uploadSourceMaps, finalize: uploadSourceMaps },
-        sourcemaps: { disable: !uploadSourceMaps },
+        sourcemaps: { injectDebugIds: uploadSourceMaps },
       }),
     ],
   }

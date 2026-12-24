@@ -86,13 +86,19 @@ const faviconFrames = await Promise.all(
   [16, 32, 48].map(async (size) => ({ size, image: await renderIcon(size) })),
 )
 
+const [logoMark, appleTouchIcon, safariMask] = await Promise.all([
+  renderIcon(128, true),
+  renderIcon(180),
+  createSafariMask(),
+])
+
 await Promise.all([
-  writeFile(assetUrl('logo-mark.png'), await renderIcon(128, true)),
+  writeFile(assetUrl('logo-mark.png'), logoMark),
   writeFile(assetUrl('favicon-16x16.png'), faviconFrames[0].image),
   writeFile(assetUrl('favicon-32x32.png'), faviconFrames[1].image),
   writeFile(assetUrl('favicon.ico'), createIco(faviconFrames)),
-  writeFile(assetUrl('apple-touch-icon.png'), await renderIcon(180)),
-  writeFile(assetUrl('safari-pinned-tab.svg'), await createSafariMask()),
+  writeFile(assetUrl('apple-touch-icon.png'), appleTouchIcon),
+  writeFile(assetUrl('safari-pinned-tab.svg'), safariMask),
 ])
 
 console.log('Generated header logo, favicons, Apple touch icon, and Safari pinned-tab mask.')
